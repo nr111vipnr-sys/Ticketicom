@@ -1,0 +1,6 @@
+{
+  "name": "AZ Digital",
+  "description": "Futuristic digital marketing agency platform for AZ Digital Marketing Solutions with interactive portfolio, analytics, lead capture, and secure admin CMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

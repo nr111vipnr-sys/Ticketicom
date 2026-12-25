@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "CmsSettings": {
+      "title": "CmsSettings",
+      "description": "Agency branding, headings, contact info, social links, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase UID" },
+        "companyName": { "type": "string", "description": "Agency brand name" },
+        "logoMark": { "type": "string", "description": "Short monogram text" },
+        "logoImageUri": { "type": "string", "description": "Optional custom logo URI" },
+        "heroTagline": { "type": "string", "description": "Hero subtitle tagline" },
+        "heroDescription": { "type": "string", "description": "Hero lead paragraph" },
+        "aboutHeading": { "type": "string", "description": "About section heading" },
+        "aboutDescription": { "type": "string", "description": "About section description" },
+        "aboutImageUri": { "type": "string", "description": "Optional custom About image URI" },
+        "ctaHeading": { "type": "string", "description": "CTA banner heading" },
+        "ctaSubtitle": { "type": "string", "description": "CTA banner subtitle" },
+        "contactEmail": { "type": "string", "description": "Agency contact email" },
+        "contactPhone": { "type": "string", "description": "Agency contact phone" },
+        "contactAddress": { "type": "string", "description": "Agency office address" },
+        "socialInstagram": { "type": "string", "description": "Instagram profile URL" },
+        "socialLinkedIn": { "type": "string", "description": "LinkedIn profile URL" },
+        "socialX": { "type": "string", "description": "X profile URL" },
+        "socialYoutube": { "type": "string", "description": "YouTube channel URL" },
+        "seoTitle": { "type": "string", "description": "SEO meta title" },
+        "seoDescription": { "type": "string", "description": "SEO meta description" },
+        "seoKeywords": { "type": "string", "description": "SEO meta keywords" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "companyName", "logoMark", "createdAt", "updatedAt"]
+    },
+    "AgencyService": {
+      "title": "AgencyService",
+      "description": "Digital marketing service card item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "detailedOverview": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "iconKey", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "AgencyStatistic": {
+      "title": "AgencyStatistic",
+      "description": "Animated KPI counter card.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "valueNumber": { "type": "integer" },
+        "suffix": { "type": "string" },
+        "label": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "sampleData": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "valueNumber", "suffix", "label", "iconKey", "sampleData", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "AnalyticsMetric": {
+      "title": "AnalyticsMetric",
+      "description": "Results and analytics dashboard metric.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "percentValue": { "type": "integer" },
+        "caption": { "type": "string" },
+        "sampleData": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "percentValue", "sampleData", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Featured portfolio case study.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "clientResult": { "type": "string" },
+        "imageUri": { "type": "string" },
+        "sampleData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "description", "sampleData", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Customer review item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "companyName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "feedback": { "type": "string" },
+        "avatarUri": { "type": "string" },
+        "demoReview": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerName", "companyName", "rating", "feedback", "demoReview", "createdAt", "updatedAt"]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Submitted contact form lead.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "companyName": { "type": "string" },
+        "requiredService": { "type": "string" },
+        "projectBudget": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["new", "reviewed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "email", "phone", "companyName", "requiredService", "projectBudget", "message", "status", "createdAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter subscription entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "subscribed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "subscribed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/cms_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CmsSettings" },
+      "description": "CMS brand, copy, contact, social, and SEO settings scoped per authenticated workspace."
+    },
+    "/users/{userId}/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/AgencyService" },
+      "description": "Editable agency marketing services."
+    },
+    "/users/{userId}/statistics/{statId}": {
+      "schema": { "$ref": "#/entities/AgencyStatistic" },
+      "description": "Editable agency statistics counters."
+    },
+    "/users/{userId}/analytics_metrics/{metricId}": {
+      "schema": { "$ref": "#/entities/AnalyticsMetric" },
+      "description": "Editable agency results and analytics metrics."
+    },
+    "/users/{userId}/portfolio_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Editable agency portfolio projects."
+    },
+    "/users/{userId}/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Editable customer testimonials."
+    },
+    "/users/{userId}/contact_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Contact form lead submissions."
+    },
+    "/users/{userId}/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter email subscriptions."
+    }
+  }
+}

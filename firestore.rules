@@ -1,0 +1,288 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'damanidevipavanidevi@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isOwnerOrAdmin(userId) {
+      return isOwner(userId) || isAdmin();
+    }
+
+    function isValidOptString(data, key, maxLen) {
+      return !('' + key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidCmsSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 80 &&
+             data.logoMark is string && data.logoMark.size() >= 1 && data.logoMark.size() <= 16 &&
+             (!('logoImageUri' in data) || (data.logoImageUri is string && data.logoImageUri.size() <= 500)) &&
+             (!('heroTagline' in data) || (data.heroTagline is string && data.heroTagline.size() <= 120)) &&
+             (!('heroDescription' in data) || (data.heroDescription is string && data.heroDescription.size() <= 500)) &&
+             (!('aboutHeading' in data) || (data.aboutHeading is string && data.aboutHeading.size() <= 120)) &&
+             (!('aboutDescription' in data) || (data.aboutDescription is string && data.aboutDescription.size() <= 800)) &&
+             (!('aboutImageUri' in data) || (data.aboutImageUri is string && data.aboutImageUri.size() <= 500)) &&
+             (!('ctaHeading' in data) || (data.ctaHeading is string && data.ctaHeading.size() <= 120)) &&
+             (!('ctaSubtitle' in data) || (data.ctaSubtitle is string && data.ctaSubtitle.size() <= 200)) &&
+             (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 150)) &&
+             (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 40)) &&
+             (!('contactAddress' in data) || (data.contactAddress is string && data.contactAddress.size() <= 200)) &&
+             (!('socialInstagram' in data) || (data.socialInstagram is string && data.socialInstagram.size() <= 200)) &&
+             (!('socialLinkedIn' in data) || (data.socialLinkedIn is string && data.socialLinkedIn.size() <= 200)) &&
+             (!('socialX' in data) || (data.socialX is string && data.socialX.size() <= 200)) &&
+             (!('socialYoutube' in data) || (data.socialYoutube is string && data.socialYoutube.size() <= 200)) &&
+             (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 120)) &&
+             (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 300)) &&
+             (!('seoKeywords' in data) || (data.seoKeywords is string && data.seoKeywords.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAgencyService(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 400 &&
+             (!('detailedOverview' in data) || (data.detailedOverview is string && data.detailedOverview.size() <= 1000)) &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 40 &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStatistic(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.valueNumber is int && data.valueNumber >= 0 && data.valueNumber <= 10000000 &&
+             data.suffix is string && data.suffix.size() <= 10 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 40 &&
+             data.sampleData is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAnalyticsMetric(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.percentValue is int && data.percentValue >= 0 && data.percentValue <= 10000 &&
+             (!('caption' in data) || (data.caption is string && data.caption.size() <= 160)) &&
+             data.sampleData is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPortfolioProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+             (!('clientResult' in data) || (data.clientResult is string && data.clientResult.size() <= 160)) &&
+             (!('imageUri' in data) || (data.imageUri is string && data.imageUri.size() <= 500)) &&
+             data.sampleData is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTestimonial(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 80 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.feedback is string && data.feedback.size() >= 1 && data.feedback.size() <= 500 &&
+             (!('avatarUri' in data) || (data.avatarUri is string && data.avatarUri.size() <= 500)) &&
+             data.demoReview is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidContactInquiry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+             data.email is string && data.email.size() >= 5 && data.email.size() <= 150 &&
+             data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 100 &&
+             data.requiredService is string && data.requiredService.size() >= 1 && data.requiredService.size() <= 80 &&
+             data.projectBudget is string && data.projectBudget.size() >= 1 && data.projectBudget.size() <= 60 &&
+             data.message is string && data.message.size() >= 5 && data.message.size() <= 1500 &&
+             data.status in ['new', 'reviewed', 'archived'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNewsletterSubscriber(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.email is string && data.email.size() >= 5 && data.email.size() <= 150 &&
+             data.subscribed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwnerOrAdmin(userId);
+
+      match /cms_settings/{settingId} {
+        allow get: if isValidId(settingId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(settingId) && isOwnerOrAdmin(userId) &&
+                         incoming().keys().hasAll(['userId', 'companyName', 'logoMark', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'companyName', 'logoMark', 'logoImageUri', 'heroTagline', 'heroDescription',
+                           'aboutHeading', 'aboutDescription', 'aboutImageUri', 'ctaHeading', 'ctaSubtitle',
+                           'contactEmail', 'contactPhone', 'contactAddress', 'socialInstagram', 'socialLinkedIn',
+                           'socialX', 'socialYoutube', 'seoTitle', 'seoDescription', 'seoKeywords',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCmsSettings(incoming(), userId);
+        allow update: if isValidId(settingId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCmsSettings(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'companyName', 'logoMark', 'logoImageUri', 'heroTagline', 'heroDescription',
+                           'aboutHeading', 'aboutDescription', 'aboutImageUri', 'ctaHeading', 'ctaSubtitle',
+                           'contactEmail', 'contactPhone', 'contactAddress', 'socialInstagram', 'socialLinkedIn',
+                           'socialX', 'socialYoutube', 'seoTitle', 'seoDescription', 'seoKeywords', 'updatedAt'
+                         ]);
+        allow delete: if isValidId(settingId) && isOwnerOrAdmin(userId);
+      }
+
+      match /services/{serviceId} {
+        allow get: if isValidId(serviceId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(serviceId) && isOwnerOrAdmin(userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'description', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'description', 'detailedOverview', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         isValidAgencyService(incoming(), userId);
+        allow update: if isValidId(serviceId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidAgencyService(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'detailedOverview', 'iconKey', 'sortOrder', 'updatedAt']);
+        allow delete: if isValidId(serviceId) && isOwnerOrAdmin(userId);
+      }
+
+      match /statistics/{statId} {
+        allow get: if isValidId(statId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(statId) && isOwnerOrAdmin(userId) &&
+                         incoming().keys().hasAll(['userId', 'valueNumber', 'suffix', 'label', 'iconKey', 'sampleData', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'valueNumber', 'suffix', 'label', 'iconKey', 'sampleData', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         isValidStatistic(incoming(), userId);
+        allow update: if isValidId(statId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidStatistic(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['valueNumber', 'suffix', 'label', 'iconKey', 'sampleData', 'sortOrder', 'updatedAt']);
+        allow delete: if isValidId(statId) && isOwnerOrAdmin(userId);
+      }
+
+      match /analytics_metrics/{metricId} {
+        allow get: if isValidId(metricId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(metricId) && isOwnerOrAdmin(userId) &&
+                         incoming().keys().hasAll(['userId', 'label', 'percentValue', 'sampleData', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'label', 'percentValue', 'caption', 'sampleData', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                         isValidAnalyticsMetric(incoming(), userId);
+        allow update: if isValidId(metricId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidAnalyticsMetric(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['label', 'percentValue', 'caption', 'sampleData', 'sortOrder', 'updatedAt']);
+        allow delete: if isValidId(metricId) && isOwnerOrAdmin(userId);
+      }
+
+      match /portfolio_projects/{projectId} {
+        allow get: if isValidId(projectId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(projectId) && isOwnerOrAdmin(userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'description', 'sampleData', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'description', 'clientResult', 'imageUri', 'sampleData', 'createdAt', 'updatedAt']) &&
+                         isValidPortfolioProject(incoming(), userId);
+        allow update: if isValidId(projectId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidPortfolioProject(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'description', 'clientResult', 'imageUri', 'sampleData', 'updatedAt']);
+        allow delete: if isValidId(projectId) && isOwnerOrAdmin(userId);
+      }
+
+      match /testimonials/{testimonialId} {
+        allow get: if isValidId(testimonialId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(testimonialId) && isOwnerOrAdmin(userId) &&
+                         incoming().keys().hasAll(['userId', 'customerName', 'companyName', 'rating', 'feedback', 'demoReview', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'customerName', 'companyName', 'rating', 'feedback', 'avatarUri', 'demoReview', 'createdAt', 'updatedAt']) &&
+                         isValidTestimonial(incoming(), userId);
+        allow update: if isValidId(testimonialId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTestimonial(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['customerName', 'companyName', 'rating', 'feedback', 'avatarUri', 'demoReview', 'updatedAt']);
+        allow delete: if isValidId(testimonialId) && isOwnerOrAdmin(userId);
+      }
+
+      match /contact_inquiries/{inquiryId} {
+        allow get: if isValidId(inquiryId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(inquiryId) && isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'fullName', 'email', 'phone', 'companyName', 'requiredService', 'projectBudget', 'message', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fullName', 'email', 'phone', 'companyName', 'requiredService', 'projectBudget', 'message', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().status == 'new' &&
+                         isValidContactInquiry(incoming(), userId);
+        allow update: if isValidId(inquiryId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'archived' &&
+                         isValidContactInquiry(incoming(), userId) &&
+                         (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']));
+        allow delete: if isValidId(inquiryId) && isOwnerOrAdmin(userId);
+      }
+
+      match /newsletter_subscribers/{subscriberId} {
+        allow get: if isValidId(subscriberId) && isOwnerOrAdmin(userId);
+        allow list: if isOwnerOrAdmin(userId);
+        allow create: if isValidId(subscriberId) && isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'email', 'subscribed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'email', 'subscribed', 'createdAt', 'updatedAt']) &&
+                         isValidNewsletterSubscriber(incoming(), userId);
+        allow update: if isValidId(subscriberId) && isOwnerOrAdmin(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidNewsletterSubscriber(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['email', 'subscribed', 'updatedAt']);
+        allow delete: if isValidId(subscriberId) && isOwnerOrAdmin(userId);
+      }
+    }
+  }
+}
